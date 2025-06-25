@@ -1,0 +1,147 @@
+@startuml
+!theme plain
+title Student Management System - Discussion Post Creation Sequence Diagram
+
+actor "User\n(Student/Faculty)" as U
+participant "Discussion Forum Page" as DFP
+participant "Discussion Controller" as DC
+participant "Validation Service" as VS
+participant "Database" as DB
+participant "Notification Service" as NS
+participant "File Handler" as FH
+
+U -> DFP: Access discussion forum
+activate DFP
+
+DFP -> DB: Fetch existing topics and posts
+activate DB
+DB --> DFP: Return discussion data
+deactivate DB
+
+DFP --> U: Display forum interface
+
+U -> DFP: Click "Create New Post"
+DFP --> U: Show post creation form
+
+U -> DFP: Enter post details\n(title, content, attachments)
+U -> DFP: Submit post
+
+DFP -> DC: Submit post data
+activate DC
+
+DC -> VS: Validate post content
+activate VS
+
+VS -> VS: Check content length
+VS -> VS: Validate title format
+VS -> VS: Check for inappropriate content
+VS -> VS: Verify user permissions
+
+alt Validation successful
+    VS --> DC: Validation passed
+    deactivate VS
+    
+    alt Has file attachments
+        DC -> FH: Process file uploads
+        activate FH
+        
+        FH -> FH: Validate file types
+        FH -> FH: Check file size limits
+        FH -> FH: Scan for malware
+        
+        alt Files valid
+            FH -> FH: Save files to storage
+            FH --> DC: Return file paths
+            deactivate FH
+        else Files invalid
+            FH --> DC: File validation error
+            deactivate FH
+            DC --> DFP: Display file error
+            DFP --> U: Show error message
+        end
+    end
+    
+    DC -> DB: Insert new discussion post
+    activate DB
+    
+    DB -> DB: Create topic record
+    DB -> DB: Set post metadata\n(author, timestamp, subject)
+    DB -> DB: Store post content
+    DB -> DB: Link file attachments (if any)
+    DB -> DB: Update forum statistics
+    
+    alt Post created successfully
+        DB --> DC: Post creation successful
+        deactivate DB
+        
+        DC -> NS: Send post notifications
+        activate NS
+        
+        NS -> DB: Get subject participants
+        activate DB
+        DB --> NS: Return participant list
+        deactivate DB
+        
+        NS -> NS: Prepare notification messages
+        NS -> NS: Send email notifications
+        NS -> NS: Create in-app notifications
+        NS --> DC: Notifications sent
+        deactivate NS
+        
+        DC -> DB: Log post activity
+        activate DB
+        DB -> DB: Record user activity
+        DB --> DC: Activity logged
+        deactivate DB
+        
+        DC --> DFP: Post creation successful
+        DFP -> DFP: Refresh forum display
+        DFP -> DB: Fetch updated discussions
+        activate DB
+        DB --> DFP: Return updated data
+        deactivate DB
+        
+        DFP --> U: Display success message\nand updated forum
+        
+    else Database error
+        DB --> DC: Post creation failed
+        deactivate DB
+        DC --> DFP: Database error
+        DFP --> U: Display error message
+    end
+    
+else Validation failed
+    VS --> DC: Validation errors
+    deactivate VS
+    DC --> DFP: Return validation errors
+    DFP --> U: Display validation messages
+end
+
+deactivate DC
+deactivate DFP
+
+note right of U
+  User Actions:
+  - Create new discussion topics
+  - Reply to existing posts
+  - Upload file attachments
+  - Edit/delete own posts
+end note
+
+note right of DC
+  Discussion Controller:
+  - Validates post content
+  - Handles file uploads
+  - Manages post permissions
+  - Triggers notifications
+end note
+
+note right of NS
+  Notification Features:
+  - Email notifications
+  - In-app notifications
+  - Real-time updates
+  - Participant alerts
+end note
+
+@enduml

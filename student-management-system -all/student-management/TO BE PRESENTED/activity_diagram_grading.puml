@@ -1,0 +1,92 @@
+@startuml
+!theme plain
+title Student Management System - Grade Management Activity Diagram
+
+start
+
+:Faculty logs into system;
+:Access grade management interface;
+:Select subject to grade;
+
+if (Grading mode?) then (Individual)
+  :Select individual student;
+  :Choose assessment type;
+  :Enter marks and comments;
+  
+else (Bulk)
+  :Select multiple students;
+  :Choose assessment type;
+  :Enter marks for all students;
+  
+  note right
+    Bulk grading features:
+    - Template saving
+    - Batch validation
+    - Mass comments
+  end note
+  
+endif
+
+:Validate grade input;
+
+if (Marks valid?) then (Yes)
+  if (Marks <= Maximum marks?) then (Yes)
+    :Calculate percentage;
+    :Determine grade letter;
+    :Calculate grade points;
+    
+    if (Save as template?) then (Yes)
+      :Save grading template;
+    endif
+    
+    :Create backup before saving;
+    :Insert grade records;
+    :Update student GPA;
+    
+    if (Bulk operation?) then (Yes)
+      while (More students to process?) is (Yes)
+        :Process next student grade;
+        :Update individual GPA;
+      endwhile (No)
+    endif
+    
+    :Generate grade notifications;
+    :Send notifications to students;
+    :Log grading activity;
+    :Display success confirmation;
+    
+    note left
+      Automatic notifications:
+      - Email to students
+      - Dashboard updates
+      - Grade history logging
+    end note
+    
+  else (No)
+    :Display "Marks exceed maximum" error;
+  endif
+  
+else (No)
+  :Display validation errors;
+  
+  note right
+    Validation checks:
+    - Numeric values only
+    - Non-negative marks
+    - Assessment type selected
+    - Student enrollment verified
+  end note
+  
+endif
+
+if (Continue grading?) then (Yes)
+  :Return to grade entry;
+else (No)
+  :Generate grade report;
+  :Export grades if requested;
+  :Return to faculty dashboard;
+endif
+
+stop
+
+@enduml

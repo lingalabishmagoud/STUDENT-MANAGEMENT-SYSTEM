@@ -1,0 +1,98 @@
+@startuml
+!theme plain
+title Student Management System - Use Case Diagram
+
+' Define actors
+actor Student as S
+actor Faculty as F
+actor Administrator as A
+
+' Define system boundary
+rectangle "Student Management System" {
+    ' Authentication use cases
+    usecase "Login/Logout" as UC1
+    usecase "Change Password" as UC2
+    usecase "Reset Password" as UC3
+    
+    ' Student use cases
+    usecase "View Profile" as UC4
+    usecase "Update Profile" as UC5
+    usecase "View Grades" as UC6
+    usecase "View Schedule" as UC7
+    usecase "Access Materials" as UC8
+    usecase "Participate in Discussions" as UC9
+    usecase "View Attendance" as UC10
+    
+    ' Faculty use cases
+    usecase "Manage Students" as UC11
+    usecase "Assign Grades" as UC12
+    usecase "Bulk Grade Management" as UC13
+    usecase "Mark Attendance" as UC14
+    usecase "Upload Materials" as UC15
+    usecase "Manage Discussions" as UC16
+    usecase "Generate Reports" as UC17
+    
+    ' Admin use cases
+    usecase "Manage Users" as UC18
+    usecase "Manage Departments" as UC19
+    usecase "Manage Subjects" as UC20
+    usecase "Manage Schedules" as UC21
+    usecase "System Configuration" as UC22
+    usecase "View System Reports" as UC23
+    usecase "Backup Management" as UC24
+    
+    ' Common use cases
+    usecase "Search/Filter Data" as UC25
+    usecase "Export Data" as UC26
+}
+
+' Student relationships
+S --> UC1
+S --> UC2
+S --> UC4
+S --> UC5
+S --> UC6
+S --> UC7
+S --> UC8
+S --> UC9
+S --> UC10
+S --> UC25
+
+' Faculty relationships
+F --> UC1
+F --> UC2
+F --> UC4
+F --> UC5
+F --> UC11
+F --> UC12
+F --> UC13
+F --> UC14
+F --> UC15
+F --> UC16
+F --> UC17
+F --> UC25
+F --> UC26
+
+' Administrator relationships
+A --> UC1
+A --> UC2
+A --> UC18
+A --> UC19
+A --> UC20
+A --> UC21
+A --> UC22
+A --> UC23
+A --> UC24
+A --> UC25
+A --> UC26
+
+' Include relationships
+UC12 ..> UC13 : <<include>>
+UC17 ..> UC26 : <<include>>
+UC23 ..> UC26 : <<include>>
+
+' Extend relationships
+UC3 ..> UC1 : <<extend>>
+UC5 ..> UC4 : <<extend>>
+
+@enduml

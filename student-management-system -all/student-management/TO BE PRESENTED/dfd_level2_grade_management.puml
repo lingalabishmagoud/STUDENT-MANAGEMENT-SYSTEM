@@ -1,0 +1,115 @@
+@startuml
+!theme plain
+title Student Management System - Level 2 DFD (Grade Management Process)
+
+' External entities
+actor "Faculty" as faculty
+actor "Students" as student
+actor "Administrator" as admin
+
+' Level 2 processes for Grade Management (Process 3.0)
+circle "3.1\nGrade Entry\n& Validation" as grade_entry
+circle "3.2\nGrade Calculation\n& Processing" as grade_calc
+circle "3.3\nGrade History\nMaintenance" as grade_history
+circle "3.4\nGrade Report\nGeneration" as grade_report
+circle "3.5\nGrade Backup\n& Recovery" as grade_backup
+
+' Data stores
+database "D3.1: Current Grades" as current_grades
+database "D3.2: Grade History" as grade_hist_db
+database "D3.3: Grade Templates" as grade_templates
+database "D3.4: Grade Calculations" as grade_calc_db
+database "D3.5: Grade Backups" as grade_backup_db
+database "D2: Student Records" as student_db
+database "D8: Subject Data" as subject_db
+
+' Grade entry and validation flows
+faculty --> grade_entry : "Raw Grade Data\n(Marks, Assessment Type)"
+grade_entry --> student_db : "Validate Student Enrollment"
+student_db --> grade_entry : "Student Enrollment Status"
+grade_entry --> subject_db : "Validate Subject Assignment"
+subject_db --> grade_entry : "Subject Information"
+grade_entry --> grade_calc : "Validated Grade Data"
+
+' Grade calculation flows
+grade_calc --> grade_calc_db : "Store Calculations"
+grade_calc_db --> grade_calc : "Calculation Rules"
+grade_calc --> current_grades : "Processed Grades"
+grade_calc --> grade_history : "Grade Data for History"
+grade_calc --> faculty : "Calculation Results"
+
+' Grade history maintenance flows
+grade_history --> grade_hist_db : "Store Grade History"
+grade_hist_db --> grade_history : "Historical Data"
+grade_history --> grade_report : "Historical Grade Data"
+student --> grade_history : "Grade History Requests"
+grade_history --> student : "Grade History"
+
+' Grade report generation flows
+faculty --> grade_report : "Report Requests"
+admin --> grade_report : "System Report Requests"
+student --> grade_report : "Individual Report Requests"
+grade_report --> current_grades : "Current Grade Data"
+current_grades --> grade_report : "Grade Records"
+grade_report --> grade_hist_db : "Historical Data Request"
+grade_report --> faculty : "Grade Reports"
+grade_report --> admin : "System Grade Reports"
+grade_report --> student : "Individual Grade Reports"
+
+' Backup and recovery flows
+grade_backup --> current_grades : "Backup Current Grades"
+grade_backup --> grade_hist_db : "Backup Grade History"
+grade_backup --> grade_backup_db : "Store Backups"
+grade_backup_db --> grade_backup : "Backup Data"
+admin --> grade_backup : "Backup Requests"
+grade_backup --> admin : "Backup Status"
+
+' Template management flows
+faculty --> grade_entry : "Grade Templates"
+grade_entry --> grade_templates : "Store Templates"
+grade_templates --> grade_entry : "Template Data"
+
+' Error handling and notifications
+grade_entry --> faculty : "Validation Errors"
+grade_calc --> faculty : "Calculation Errors"
+grade_backup --> admin : "Backup Alerts"
+
+' Data flow between processes
+grade_entry --> grade_calc : "Validated Marks\nStudent ID\nSubject ID\nAssessment Type"
+grade_calc --> grade_history : "Calculated Grades\nGrade Points\nPercentages"
+grade_history --> grade_report : "Complete Grade Records"
+grade_backup --> grade_entry : "Recovery Data" : (when needed)
+
+note top of grade_entry
+  Grade Entry & Validation:
+  - Validate marks range
+  - Check student enrollment
+  - Verify assessment types
+  - Template management
+end note
+
+note top of grade_calc
+  Grade Calculation:
+  - Calculate percentages
+  - Assign grade letters
+  - Compute grade points
+  - Update GPA
+end note
+
+note bottom of grade_history
+  Grade History:
+  - Maintain audit trail
+  - Track grade changes
+  - Store modification logs
+  - Version control
+end note
+
+note bottom of grade_report
+  Report Generation:
+  - Individual transcripts
+  - Class performance reports
+  - Statistical analysis
+  - Export capabilities
+end note
+
+@enduml

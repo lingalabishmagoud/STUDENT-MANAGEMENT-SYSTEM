@@ -1,0 +1,137 @@
+@startuml
+!theme plain
+title Student Management System - Database Relationships Overview
+
+' Define entities with key attributes only
+entity "STUDENTS" as students {
+  * id : INT (PK)
+  * student_id : VARCHAR(20)
+  * full_name : VARCHAR(100)
+  * email : VARCHAR(100)
+  * department : VARCHAR(100)
+  * year : INT
+  * semester : VARCHAR(10)
+}
+
+entity "FACULTY" as faculty {
+  * id : INT (PK)
+  * faculty_id : VARCHAR(20)
+  * full_name : VARCHAR(100)
+  * email : VARCHAR(100)
+  * department : VARCHAR(100)
+  * position : VARCHAR(100)
+}
+
+entity "SUBJECTS" as subjects {
+  * id : INT (PK)
+  * subject_code : VARCHAR(20)
+  * subject_name : VARCHAR(100)
+  * department : VARCHAR(100)
+  * credits : INT
+  * faculty_id : INT (FK)
+}
+
+entity "GRADES" as grades {
+  * id : INT (PK)
+  * student_id : INT (FK)
+  * subject_id : INT (FK)
+  * assessment_type : VARCHAR(100)
+  * marks_obtained : DECIMAL(5,2)
+  * grade_letter : VARCHAR(2)
+  * graded_by : INT (FK)
+}
+
+entity "SCHEDULES" as schedules {
+  * id : INT (PK)
+  * subject_id : INT (FK)
+  * faculty_id : INT (FK)
+  * period_id : INT (FK)
+  * day_of_week : VARCHAR(10)
+  * room_number : VARCHAR(20)
+}
+
+entity "ENROLLMENT" as enrollment {
+  * id : INT (PK)
+  * student_id : INT (FK)
+  * subject_id : INT (FK)
+  * enrollment_date : TIMESTAMP
+  * status : VARCHAR(20)
+}
+
+entity "DISCUSSIONS" as discussions {
+  * id : INT (PK)
+  * subject_id : INT (FK)
+  * title : VARCHAR(255)
+  * created_by_id : INT
+  * created_by_type : VARCHAR(20)
+}
+
+entity "FILES" as files {
+  * id : INT (PK)
+  * subject_id : INT (FK)
+  * title : VARCHAR(255)
+  * file_path : VARCHAR(500)
+  * uploaded_by : INT
+  * uploaded_by_type : VARCHAR(20)
+}
+
+entity "DEPARTMENTS" as departments {
+  * id : INT (PK)
+  * dept_name : VARCHAR(100)
+  * dept_code : VARCHAR(10)
+  * hod_id : INT (FK)
+}
+
+' Define relationships with labels
+students ||--o{ enrollment : "1:M\nEnrolls"
+subjects ||--o{ enrollment : "1:M\nHas Students"
+
+students ||--o{ grades : "1:M\nReceives"
+subjects ||--o{ grades : "1:M\nHas Grades"
+faculty ||--o{ grades : "1:M\nAssigns"
+
+faculty ||--o{ subjects : "1:M\nTeaches"
+
+subjects ||--o{ schedules : "1:M\nScheduled"
+faculty ||--o{ schedules : "1:M\nAssigned"
+
+subjects ||--o{ discussions : "1:M\nContains"
+subjects ||--o{ files : "1:M\nHas Materials"
+
+departments ||--o{ students : "1:M\nContains"
+departments ||--o{ faculty : "1:M\nEmploys"
+departments ||--o{ subjects : "1:M\nOffers"
+faculty ||--o{ departments : "1:1\nHeads"
+
+' Add notes for relationship types
+note top of enrollment
+  **ENROLLMENT**
+  Many-to-Many relationship
+  between Students and Subjects
+  resolved through junction table
+end note
+
+note bottom of grades
+  **GRADING SYSTEM**
+  Tracks all assessments:
+  - Mid Examination 1
+  - Mid Examination 2
+  - Final Examination
+  - Assignments
+end note
+
+note right of discussions
+  **DISCUSSION FORUMS**
+  Subject-wise discussions
+  with hierarchical replies
+  and moderation features
+end note
+
+note left of files
+  **FILE MANAGEMENT**
+  Study materials, assignments,
+  and resources organized
+  by subject and access level
+end note
+
+@enduml

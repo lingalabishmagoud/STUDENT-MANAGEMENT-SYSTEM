@@ -1,0 +1,65 @@
+@startuml
+!theme plain
+title Student Management System - Student Login Sequence Diagram
+
+actor Student as S
+participant "Login Page" as LP
+participant "Authentication Controller" as AC
+participant "Database" as DB
+participant "Session Manager" as SM
+participant "Student Dashboard" as SD
+
+S -> LP: Enter email and password
+activate LP
+
+LP -> LP: Validate input format
+LP -> AC: Submit credentials
+activate AC
+
+AC -> AC: Sanitize input data
+AC -> DB: Query student by email
+activate DB
+
+DB -> DB: Search student record
+DB --> AC: Return student data
+deactivate DB
+
+alt Student exists
+    AC -> AC: Verify password using password_verify()
+    
+    alt Password correct
+        AC -> SM: Create session variables
+        activate SM
+        
+        SM -> SM: Set student_id
+        SM -> SM: Set student_name
+        SM -> SM: Set user_type = 'student'
+        SM --> AC: Session created
+        deactivate SM
+        
+        AC --> LP: Login successful
+        LP -> SD: Redirect to dashboard
+        activate SD
+        
+        SD -> DB: Fetch student data
+        activate DB
+        DB --> SD: Return dashboard data
+        deactivate DB
+        
+        SD --> S: Display dashboard
+        deactivate SD
+        
+    else Password incorrect
+        AC --> LP: Invalid credentials error
+        LP --> S: Display error message
+    end
+    
+else Student not found
+    AC --> LP: Invalid credentials error
+    LP --> S: Display error message
+end
+
+deactivate AC
+deactivate LP
+
+@enduml

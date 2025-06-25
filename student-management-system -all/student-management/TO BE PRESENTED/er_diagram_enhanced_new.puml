@@ -1,0 +1,373 @@
+@startuml
+!theme plain
+title Student Management System - Enhanced Entity Relationship Diagram
+
+' Define entities with enhanced attributes
+entity "STUDENTS" as students {
+  * **id** : INT <<PK>>
+  --
+  * **student_id** : VARCHAR(20) <<UK>>
+  * **full_name** : VARCHAR(100) <<NN>>
+  * **email** : VARCHAR(100) <<UK>>
+  * **password** : VARCHAR(255) <<NN>>
+  * **roll_number** : VARCHAR(20) <<UK>>
+  --
+  **Personal Information**
+  * father_name : VARCHAR(100)
+  * mother_name : VARCHAR(100)
+  * dob : DATE
+  * gender : ENUM('M','F','O')
+  * blood_group : VARCHAR(5)
+  * aadhaar_number : VARCHAR(12) <<UK>>
+  * phone_number : VARCHAR(15)
+  * emergency_contact : VARCHAR(15)
+  * address : TEXT
+  * city : VARCHAR(50)
+  * state : VARCHAR(50)
+  * pincode : VARCHAR(10)
+  --
+  **Academic Information**
+  * section : VARCHAR(10)
+  * department : VARCHAR(100)
+  * year : INT
+  * semester : VARCHAR(10)
+  * course : VARCHAR(100)
+  * program : VARCHAR(50)
+  * batch : VARCHAR(20)
+  * admission_date : DATE
+  * status : ENUM('Active','Inactive','Graduated')
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+  * last_login : TIMESTAMP
+}
+
+entity "FACULTY" as faculty {
+  * **id** : INT <<PK>>
+  --
+  * **faculty_id** : VARCHAR(20) <<UK>>
+  * **username** : VARCHAR(50) <<UK>>
+  * **full_name** : VARCHAR(100) <<NN>>
+  * **email** : VARCHAR(100) <<UK>>
+  * **password** : VARCHAR(255) <<NN>>
+  --
+  **Professional Information**
+  * department : VARCHAR(100)
+  * position : VARCHAR(100)
+  * qualification : VARCHAR(200)
+  * experience_years : INT
+  * specialization : VARCHAR(200)
+  * employee_id : VARCHAR(20) <<UK>>
+  --
+  **Contact Information**
+  * phone : VARCHAR(15)
+  * office_room : VARCHAR(20)
+  * office_hours : VARCHAR(100)
+  --
+  **System Fields**
+  * status : ENUM('Active','Inactive','On Leave')
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+  * last_login : TIMESTAMP
+}
+
+entity "SUBJECTS" as subjects {
+  * **id** : INT <<PK>>
+  --
+  * **subject_code** : VARCHAR(20) <<UK>>
+  * **subject_name** : VARCHAR(100) <<NN>>
+  * **abbreviation** : VARCHAR(10)
+  --
+  **Academic Details**
+  * department : VARCHAR(100)
+  * credits : INT DEFAULT 3
+  * subject_type : ENUM('Theory','Lab','Project')
+  * semester : VARCHAR(10)
+  * year : INT
+  --
+  **Lab Information**
+  * is_lab : BOOLEAN DEFAULT FALSE
+  * lab_room : VARCHAR(50)
+  * max_students_per_lab : INT
+  * lab_duration_hours : INT
+  --
+  **Assignment**
+  faculty_id : INT <<FK>>
+  --
+  **System Fields**
+  * status : ENUM('Active','Inactive')
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "SUBJECT_GRADES" as grades {
+  * **id** : INT <<PK>>
+  --
+  **References**
+  student_id : INT <<FK>>
+  subject_id : INT <<FK>>
+  graded_by : INT <<FK>>
+  --
+  **Grade Information**
+  * assessment_type : VARCHAR(100)
+  * marks_obtained : DECIMAL(5,2)
+  * max_marks : DECIMAL(5,2)
+  * percentage : DECIMAL(5,2)
+  * grade_letter : VARCHAR(2)
+  * grade_points : DECIMAL(3,2)
+  --
+  **Additional Details**
+  * comments : TEXT
+  * is_absent : BOOLEAN DEFAULT FALSE
+  * makeup_exam : BOOLEAN DEFAULT FALSE
+  * graded_date : TIMESTAMP
+  * updated_at : TIMESTAMP
+  --
+  **Audit Trail**
+  * created_by : INT
+  * modified_by : INT
+  * version : INT DEFAULT 1
+}
+
+entity "SCHEDULES" as schedules {
+  * **id** : INT <<PK>>
+  --
+  **Academic Context**
+  * academic_year : VARCHAR(10)
+  * semester : VARCHAR(10)
+  * section : VARCHAR(20)
+  --
+  **Time & Location**
+  * day_of_week : ENUM('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
+  * room_number : VARCHAR(20)
+  * building : VARCHAR(50)
+  --
+  **References**
+  period_id : INT <<FK>>
+  subject_id : INT <<FK>>
+  faculty_id : INT <<FK>>
+  --
+  **Lab Specific**
+  * is_lab : BOOLEAN DEFAULT FALSE
+  * lab_group : VARCHAR(10)
+  * lab_location : VARCHAR(50)
+  * lab_batch : VARCHAR(10)
+  --
+  **Validity**
+  * effective_from : DATE
+  * effective_to : DATE
+  * status : ENUM('Active','Inactive','Cancelled')
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "PERIODS" as periods {
+  * **id** : INT <<PK>>
+  --
+  * **period_number** : INT <<NN>>
+  * **start_time** : TIME <<NN>>
+  * **end_time** : TIME <<NN>>
+  * **duration_minutes** : INT
+  --
+  **Period Details**
+  * period_name : VARCHAR(50)
+  * period_type : ENUM('Regular','Break','Lunch','Lab')
+  * is_break : BOOLEAN DEFAULT FALSE
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "STUDENT_SUBJECT_ENROLLMENT" as enrollment {
+  * **id** : INT <<PK>>
+  --
+  **References**
+  student_id : INT <<FK>>
+  subject_id : INT <<FK>>
+  --
+  **Enrollment Details**
+  * enrollment_date : TIMESTAMP
+  * academic_year : VARCHAR(10)
+  * semester : VARCHAR(10)
+  * status : ENUM('Enrolled','Dropped','Completed','Failed')
+  --
+  **Lab Assignment**
+  * lab_group : VARCHAR(10)
+  * lab_batch : VARCHAR(10)
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "FORUM_TOPICS" as topics {
+  * **id** : INT <<PK>>
+  --
+  **References**
+  subject_id : INT <<FK>>
+  --
+  **Topic Information**
+  * title : VARCHAR(255) <<NN>>
+  * content : TEXT <<NN>>
+  * topic_type : ENUM('General','Question','Announcement','Assignment')
+  --
+  **Author Information**
+  * created_by_id : INT <<NN>>
+  * created_by_type : ENUM('student','faculty','admin')
+  --
+  **Topic Status**
+  * is_pinned : BOOLEAN DEFAULT FALSE
+  * is_locked : BOOLEAN DEFAULT FALSE
+  * is_solved : BOOLEAN DEFAULT FALSE
+  * priority : ENUM('Low','Medium','High','Urgent')
+  --
+  **Statistics**
+  * views : INT DEFAULT 0
+  * replies_count : INT DEFAULT 0
+  * last_activity : TIMESTAMP
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "FORUM_REPLIES" as replies {
+  * **id** : INT <<PK>>
+  --
+  **References**
+  topic_id : INT <<FK>>
+  parent_reply_id : INT <<FK>>
+  --
+  **Reply Content**
+  * content : TEXT <<NN>>
+  * reply_type : ENUM('Answer','Comment','Question')
+  --
+  **Author Information**
+  * created_by_id : INT <<NN>>
+  * created_by_type : ENUM('student','faculty','admin')
+  --
+  **Reply Status**
+  * is_solution : BOOLEAN DEFAULT FALSE
+  * is_edited : BOOLEAN DEFAULT FALSE
+  * edit_count : INT DEFAULT 0
+  --
+  **System Fields**
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+  * deleted_at : TIMESTAMP
+}
+
+entity "FILES" as files {
+  * **id** : INT <<PK>>
+  --
+  **File Information**
+  * title : VARCHAR(255) <<NN>>
+  * description : TEXT
+  * file_name : VARCHAR(255) <<NN>>
+  * original_name : VARCHAR(255)
+  * file_path : VARCHAR(500) <<NN>>
+  * file_type : VARCHAR(100)
+  * file_extension : VARCHAR(10)
+  * file_size : BIGINT
+  * mime_type : VARCHAR(100)
+  --
+  **Upload Information**
+  * uploaded_by_type : ENUM('student','faculty','admin')
+  * uploaded_by : INT <<NN>>
+  subject_id : INT <<FK>>
+  --
+  **Access Control**
+  * visibility : ENUM('public','students','faculty','private')
+  * download_count : INT DEFAULT 0
+  * is_active : BOOLEAN DEFAULT TRUE
+  --
+  **System Fields**
+  * uploaded_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "DEPARTMENTS" as departments {
+  * **id** : INT <<PK>>
+  --
+  * **dept_name** : VARCHAR(100) <<UK>>
+  * **dept_code** : VARCHAR(10) <<UK>>
+  * **dept_abbreviation** : VARCHAR(5)
+  --
+  **Department Details**
+  * description : TEXT
+  * established_year : INT
+  * total_faculty : INT DEFAULT 0
+  * total_students : INT DEFAULT 0
+  --
+  **Leadership**
+  hod_id : INT <<FK>>
+  * hod_start_date : DATE
+  --
+  **Contact Information**
+  * office_location : VARCHAR(100)
+  * phone : VARCHAR(15)
+  * email : VARCHAR(100)
+  --
+  **System Fields**
+  * status : ENUM('Active','Inactive')
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "ADMIN" as admin {
+  * **id** : INT <<PK>>
+  --
+  * **username** : VARCHAR(50) <<UK>>
+  * **password** : VARCHAR(255) <<NN>>
+  * **email** : VARCHAR(100) <<UK>>
+  * **full_name** : VARCHAR(100) <<NN>>
+  --
+  **Admin Details**
+  * role : VARCHAR(50)
+  * permissions : JSON
+  * last_login : TIMESTAMP
+  * login_count : INT DEFAULT 0
+  --
+  **System Fields**
+  * status : ENUM('Active','Inactive','Suspended')
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+' Define relationships with cardinality
+students ||--o{ enrollment : "enrolls in"
+subjects ||--o{ enrollment : "has enrolled students"
+
+students ||--o{ grades : "receives grades"
+subjects ||--o{ grades : "has grades for"
+faculty ||--o{ grades : "assigns grades"
+
+faculty ||--o{ subjects : "teaches"
+
+subjects ||--o{ schedules : "is scheduled"
+faculty ||--o{ schedules : "is assigned to"
+periods ||--o{ schedules : "defines time"
+
+subjects ||--o{ topics : "has discussions"
+topics ||--o{ replies : "has replies"
+replies ||--o{ replies : "has nested replies"
+
+subjects ||--o{ files : "contains materials"
+
+departments ||--o{ students : "contains students"
+departments ||--o{ faculty : "employs faculty"
+departments ||--o{ subjects : "offers subjects"
+faculty ||--o{ departments : "heads department" : hod_id
+
+' Add relationship labels
+students ||--o{ enrollment : "student_id"
+subjects ||--o{ enrollment : "subject_id"
+students ||--o{ grades : "student_id"
+subjects ||--o{ grades : "subject_id"
+faculty ||--o{ grades : "graded_by"
+
+@enduml

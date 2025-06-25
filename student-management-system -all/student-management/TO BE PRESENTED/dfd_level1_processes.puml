@@ -1,0 +1,92 @@
+@startuml
+!theme plain
+title Student Management System - Level 1 DFD (Major Processes)
+
+' External entities
+actor "Students" as student
+actor "Faculty" as faculty
+actor "Administrator" as admin
+
+' Major processes
+circle "1.0\nUser Authentication\n& Authorization" as auth
+circle "2.0\nStudent Information\nManagement" as student_mgmt
+circle "3.0\nGrade Management\n& Processing" as grade_mgmt
+circle "4.0\nSchedule & Calendar\nManagement" as schedule_mgmt
+circle "5.0\nDiscussion Forum\nManagement" as forum_mgmt
+circle "6.0\nFile & Material\nManagement" as file_mgmt
+circle "7.0\nReport Generation\n& Analytics" as report_mgmt
+
+' Data stores
+database "D1: User Accounts" as user_db
+database "D2: Student Records" as student_db
+database "D3: Grade Records" as grade_db
+database "D4: Schedule Data" as schedule_db
+database "D5: Discussion Data" as forum_db
+database "D6: File Storage" as file_db
+database "D7: System Logs" as log_db
+
+' Authentication flows
+student --> auth : "Login Credentials"
+faculty --> auth : "Login Credentials"
+admin --> auth : "Login Credentials"
+auth --> user_db : "Validate Credentials"
+user_db --> auth : "User Data"
+auth --> student : "Authentication Status"
+auth --> faculty : "Authentication Status"
+auth --> admin : "Authentication Status"
+
+' Student management flows
+admin --> student_mgmt : "Student Data"
+student --> student_mgmt : "Profile Updates"
+student_mgmt --> student_db : "Store Student Info"
+student_db --> student_mgmt : "Student Records"
+student_mgmt --> admin : "Student Information"
+student_mgmt --> faculty : "Enrolled Students"
+
+' Grade management flows
+faculty --> grade_mgmt : "Grade Data"
+student --> grade_mgmt : "Grade Requests"
+grade_mgmt --> grade_db : "Store Grades"
+grade_db --> grade_mgmt : "Grade Records"
+grade_mgmt --> student : "Grade Information"
+grade_mgmt --> faculty : "Grade Reports"
+
+' Schedule management flows
+admin --> schedule_mgmt : "Schedule Data"
+faculty --> schedule_mgmt : "Schedule Requests"
+student --> schedule_mgmt : "Schedule Requests"
+schedule_mgmt --> schedule_db : "Store Schedules"
+schedule_db --> schedule_mgmt : "Schedule Info"
+schedule_mgmt --> student : "Class Schedules"
+schedule_mgmt --> faculty : "Teaching Schedules"
+
+' Forum management flows
+student --> forum_mgmt : "Discussion Posts"
+faculty --> forum_mgmt : "Discussion Posts"
+forum_mgmt --> forum_db : "Store Posts"
+forum_db --> forum_mgmt : "Discussion Data"
+forum_mgmt --> student : "Forum Content"
+forum_mgmt --> faculty : "Forum Content"
+
+' File management flows
+faculty --> file_mgmt : "Study Materials"
+student --> file_mgmt : "File Requests"
+file_mgmt --> file_db : "Store Files"
+file_db --> file_mgmt : "File Data"
+file_mgmt --> student : "Study Materials"
+
+' Report generation flows
+admin --> report_mgmt : "Report Requests"
+faculty --> report_mgmt : "Report Requests"
+report_mgmt --> grade_db : "Grade Data"
+report_mgmt --> student_db : "Student Data"
+report_mgmt --> schedule_db : "Schedule Data"
+report_mgmt --> admin : "System Reports"
+report_mgmt --> faculty : "Academic Reports"
+
+' Logging flows
+auth --> log_db : "Login Logs"
+grade_mgmt --> log_db : "Grade Logs"
+student_mgmt --> log_db : "Activity Logs"
+
+@enduml

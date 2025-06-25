@@ -1,0 +1,80 @@
+@startuml
+!theme plain
+title Student Management System - Student Registration Activity Diagram
+
+start
+
+:Admin accesses student management;
+:Click "Add New Student";
+:Fill student registration form;
+
+note right
+  Required fields:
+  - Full Name
+  - Email
+  - Roll Number
+  - Department
+  - Year & Semester
+  - Personal Details
+end note
+
+:Submit registration form;
+
+if (Validate input data?) then (Valid)
+  if (Email already exists?) then (No)
+    if (Roll number already used?) then (No)
+      :Generate student ID;
+      :Hash password;
+      :Insert student record into database;
+      
+      if (Student record created?) then (Success)
+        :Identify student department;
+        :Query department subjects;
+        
+        while (More subjects to enroll?) is (Yes)
+          :Create enrollment record;
+          :Set status as 'active';
+          :Record enrollment date;
+        endwhile (No)
+        
+        :Update enrollment statistics;
+        :Generate welcome notification;
+        :Send confirmation email;
+        :Display success message;
+        
+        note right
+          Student automatically enrolled
+          in all department subjects
+        end note
+        
+      else (Failed)
+        :Display database error;
+        :Log error details;
+      endif
+      
+    else (Yes)
+      :Display "Roll number already exists" error;
+    endif
+    
+  else (Yes)
+    :Display "Email already exists" error;
+  endif
+  
+else (Invalid)
+  :Display validation errors;
+  
+  note left
+    Common validation errors:
+    - Missing required fields
+    - Invalid email format
+    - Invalid roll number format
+    - Invalid phone number
+  end note
+  
+endif
+
+:Return to student management page;
+
+stop
+
+@enduml

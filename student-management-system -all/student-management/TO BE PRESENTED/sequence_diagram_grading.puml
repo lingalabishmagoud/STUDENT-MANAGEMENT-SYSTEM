@@ -1,0 +1,72 @@
+@startuml
+!theme plain
+title Student Management System - Grade Assignment Sequence Diagram
+
+actor Faculty as F
+participant "Grade Management Interface" as GMI
+participant "Grade Controller" as GC
+participant "Validation Service" as VS
+participant "Grade Calculator" as CALC
+participant "Database" as DB
+participant "Notification Service" as NS
+
+F -> GMI: Access grade management
+activate GMI
+
+GMI -> DB: Fetch enrolled students
+activate DB
+DB --> GMI: Return student list
+deactivate DB
+
+GMI --> F: Display students and subjects
+
+F -> GMI: Enter grade data (student, subject, marks, assessment_type)
+GMI -> GC: Submit grade data
+activate GC
+
+GC -> VS: Validate grade input
+activate VS
+
+VS -> VS: Check marks <= max_marks
+VS -> VS: Validate assessment type
+VS -> VS: Check student enrollment
+VS --> GC: Validation result
+deactivate VS
+
+alt Validation successful
+    GC -> CALC: Calculate grade metrics
+    activate CALC
+    
+    CALC -> CALC: Calculate percentage = (marks/max_marks) * 100
+    CALC -> CALC: Determine grade letter (A, B, C, D, F)
+    CALC -> CALC: Calculate grade points
+    CALC --> GC: Return calculated values
+    deactivate CALC
+    
+    GC -> DB: Insert grade record
+    activate DB
+    
+    DB -> DB: Save grade with calculated values
+    DB -> DB: Update student GPA
+    DB --> GC: Grade saved successfully
+    deactivate DB
+    
+    GC -> NS: Send grade notification
+    activate NS
+    NS -> NS: Prepare notification message
+    NS -> DB: Log notification
+    NS --> GC: Notification sent
+    deactivate NS
+    
+    GC --> GMI: Grade assignment successful
+    GMI --> F: Display success message
+    
+else Validation failed
+    GC --> GMI: Display validation errors
+    GMI --> F: Show error messages
+end
+
+deactivate GC
+deactivate GMI
+
+@enduml

@@ -1,0 +1,183 @@
+@startuml
+!theme plain
+title Student Management System - Report Generation Process Sequence Diagram
+
+actor "User\n(Faculty/Admin)" as U
+participant "Reports Dashboard" as RD
+participant "Report Controller" as RC
+participant "Data Aggregator" as DA
+participant "Database" as DB
+participant "Report Generator" as RG
+participant "Export Service" as ES
+participant "File Storage" as FS
+
+U -> RD: Access reports section
+activate RD
+
+RD -> DB: Fetch available report types
+activate DB
+DB --> RD: Return report categories
+deactivate DB
+
+RD --> U: Display report options
+
+U -> RD: Select report type\n(Grade Reports, Student Analytics, etc.)
+RD --> U: Show report parameters form
+
+U -> RD: Configure report parameters\n(date range, subjects, students, format)
+U -> RD: Submit report request
+
+RD -> RC: Process report request
+activate RC
+
+RC -> RC: Validate report parameters
+RC -> RC: Check user permissions
+
+alt Parameters valid and user authorized
+    RC -> DA: Request data aggregation
+    activate DA
+    
+    alt Grade Report
+        DA -> DB: Query student grades
+        activate DB
+        DB --> DA: Return grade data
+        deactivate DB
+        
+        DA -> DB: Query subject information
+        activate DB
+        DB --> DA: Return subject details
+        deactivate DB
+        
+        DA -> DA: Calculate statistics\n(averages, distributions, trends)
+        
+    else Student Analytics Report
+        DA -> DB: Query student records
+        activate DB
+        DB --> DA: Return student data
+        deactivate DB
+        
+        DA -> DB: Query enrollment data
+        activate DB
+        DB --> DA: Return enrollment info
+        deactivate DB
+        
+        DA -> DA: Calculate analytics\n(performance metrics, attendance)
+        
+    else System Usage Report
+        DA -> DB: Query system logs
+        activate DB
+        DB --> DA: Return usage data
+        deactivate DB
+        
+        DA -> DA: Analyze usage patterns
+        
+    end
+    
+    DA --> RC: Return aggregated data
+    deactivate DA
+    
+    RC -> RG: Generate report document
+    activate RG
+    
+    RG -> RG: Format data according to template
+    RG -> RG: Create charts and graphs
+    RG -> RG: Apply styling and branding
+    
+    alt Export format requested
+        RG -> ES: Export to requested format
+        activate ES
+        
+        alt PDF Export
+            ES -> ES: Generate PDF document
+            ES -> ES: Apply PDF formatting
+            
+        else Excel Export
+            ES -> ES: Create Excel workbook
+            ES -> ES: Format spreadsheet data
+            
+        else CSV Export
+            ES -> ES: Generate CSV file
+            ES -> ES: Format comma-separated data
+            
+        end
+        
+        ES -> FS: Save exported file
+        activate FS
+        FS --> ES: Return file path
+        deactivate FS
+        
+        ES --> RG: Export completed
+        deactivate ES
+        
+    end
+    
+    RG --> RC: Report generation completed
+    deactivate RG
+    
+    RC -> DB: Log report generation activity
+    activate DB
+    DB -> DB: Record report request
+    DB -> DB: Store generation timestamp
+    DB -> DB: Log user activity
+    DB --> RC: Activity logged
+    deactivate DB
+    
+    alt File export requested
+        RC --> RD: Report ready for download
+        RD --> U: Provide download link
+        
+        U -> RD: Click download
+        RD -> FS: Retrieve file
+        activate FS
+        FS --> RD: Return file data
+        deactivate FS
+        RD --> U: Download file
+        
+    else View online
+        RC --> RD: Return report data
+        RD -> RD: Render report in browser
+        RD --> U: Display report
+    end
+    
+else Invalid parameters or unauthorized
+    RC --> RD: Parameter/permission error
+    RD --> U: Display error message
+end
+
+deactivate RC
+deactivate RD
+
+note right of U
+  Report Types:
+  - Individual student transcripts
+  - Class performance reports
+  - Grade distribution analysis
+  - Attendance reports
+  - System usage statistics
+end note
+
+note right of DA
+  Data Aggregation:
+  - Collects data from multiple tables
+  - Performs statistical calculations
+  - Handles large datasets efficiently
+  - Applies filters and sorting
+end note
+
+note right of RG
+  Report Generation:
+  - Multiple output formats
+  - Professional templates
+  - Charts and visualizations
+  - Customizable layouts
+end note
+
+note right of ES
+  Export Formats:
+  - PDF (for official documents)
+  - Excel (for data analysis)
+  - CSV (for data import)
+  - HTML (for web viewing)
+end note
+
+@enduml

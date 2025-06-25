@@ -1,0 +1,124 @@
+@startuml
+!theme plain
+title Student Management System - Three-Tier Architecture
+
+!define RECTANGLE class
+
+package "Presentation Tier (Client Layer)" {
+  RECTANGLE "Web Browser" as browser {
+    + HTML5 Interface
+    + CSS3 Styling
+    + JavaScript Interactions
+    + Bootstrap Framework
+    + Responsive Design
+  }
+  
+  RECTANGLE "User Interfaces" as ui {
+    + Student Portal
+    + Faculty Portal
+    + Admin Portal
+    + Mobile Interface
+  }
+}
+
+package "Application Tier (Server Layer)" {
+  RECTANGLE "Web Server" as webserver {
+    + Apache HTTP Server
+    + SSL/TLS Encryption
+    + Session Management
+    + Request Routing
+  }
+  
+  RECTANGLE "PHP Application" as phpapp {
+    + Business Logic
+    + Authentication Controller
+    + Grade Management API
+    + File Upload Handler
+    + Notification Service
+  }
+  
+  RECTANGLE "Security Layer" as security {
+    + Password Hashing
+    + SQL Injection Prevention
+    + XSS Protection
+    + Role-based Access Control
+    + Input Validation
+  }
+}
+
+package "Data Tier (Database Layer)" {
+  RECTANGLE "MySQL Database" as mysql {
+    + Student Records
+    + Faculty Information
+    + Grade Management
+    + Subject Data
+    + Schedule Information
+  }
+  
+  RECTANGLE "File Storage" as storage {
+    + Study Materials
+    + Profile Images
+    + System Backups
+    + Log Files
+  }
+  
+  RECTANGLE "Database Services" as dbservices {
+    + Connection Pooling
+    + Query Optimization
+    + Backup & Recovery
+    + Data Integrity
+  }
+}
+
+package "External Services" {
+  RECTANGLE "Email Service" as email {
+    + SMTP Configuration
+    + Notification Delivery
+    + Password Reset
+  }
+  
+  RECTANGLE "Backup Service" as backup {
+    + Automated Backups
+    + Data Recovery
+    + Version Control
+  }
+}
+
+' Relationships
+browser --> webserver : "HTTP/HTTPS Requests"
+ui --> browser : "User Interactions"
+webserver --> phpapp : "Process Requests"
+phpapp --> security : "Validate & Secure"
+phpapp --> mysql : "Database Queries"
+phpapp --> storage : "File Operations"
+mysql --> dbservices : "Database Management"
+phpapp --> email : "Send Notifications"
+dbservices --> backup : "Backup Operations"
+
+' Notes
+note right of browser
+  Client devices:
+  - Desktop computers
+  - Tablets
+  - Mobile phones
+  - Any device with web browser
+end note
+
+note right of phpapp
+  Core functionalities:
+  - User authentication
+  - Grade calculations
+  - Schedule management
+  - Discussion forums
+  - Report generation
+end note
+
+note right of mysql
+  Database tables:
+  - students, faculty, admin
+  - subjects, grades, schedules
+  - discussions, files
+  - enrollments, attendance
+end note
+
+@enduml

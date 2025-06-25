@@ -1,0 +1,165 @@
+@startuml
+!theme plain
+title Student Management System - Schedule Creation Workflow Activity Diagram
+
+start
+
+:Admin accesses schedule management;
+:Click "Create New Schedule";
+:Select academic parameters;
+
+note right
+  Parameters to select:
+  - Academic year
+  - Semester
+  - Department
+  - Section
+  - Effective date
+end note
+
+:Choose schedule creation mode;
+
+if (Creation mode?) then (Bulk Schedule)
+  :Select multiple subjects;
+  :Choose faculty assignments;
+  :Set time periods and days;
+  
+  while (More subjects to schedule?) is (Yes)
+    :Select next subject;
+    :Assign faculty member;
+    :Choose time slot;
+    :Select room/lab;
+    
+    if (Is lab subject?) then (Yes)
+      :Configure lab groups;
+      :Assign lab location;
+      :Set group rotation schedule;
+    endif
+    
+    :Check for conflicts;
+    
+    if (Time conflict detected?) then (Yes)
+      :Display conflict details;
+      :Suggest alternative slots;
+      :Admin resolves conflict;
+    else (No)
+      :Add to schedule;
+    endif
+    
+  endwhile (No)
+  
+else (Individual Subject)
+  :Select single subject;
+  :Choose assigned faculty;
+  :Select time period;
+  
+  if (Is lab subject?) then (Yes)
+    :Configure lab settings;
+    
+    note left
+      Lab Configuration:
+      - Lab room assignment
+      - Group divisions
+      - Equipment requirements
+      - Safety protocols
+    end note
+    
+    :Set lab group schedule;
+    :Assign lab assistants;
+  else (No)
+    :Select classroom;
+  endif
+  
+endif
+
+:Validate schedule data;
+
+if (All validations passed?) then (Yes)
+  if (Room availability check?) then (Available)
+    if (Faculty availability check?) then (Available)
+      if (Time slot conflicts?) then (No conflicts)
+        :Generate schedule entries;
+        :Calculate weekly hours;
+        :Update faculty workload;
+        
+        if (Lab subject?) then (Yes)
+          :Create lab group rotations;
+          :Generate lab schedules;
+          :Assign lab equipment;
+        endif
+        
+        :Save schedule to database;
+        :Update room allocations;
+        :Generate schedule reports;
+        
+        if (Auto-notify enabled?) then (Yes)
+          :Send notifications to faculty;
+          :Send notifications to students;
+          :Update department calendars;
+        endif
+        
+        :Display success confirmation;
+        :Show generated schedule;
+        
+        note right
+          Success Actions:
+          - Schedule saved successfully
+          - Notifications sent
+          - Reports generated
+          - Calendars updated
+        end note
+        
+      else (Conflicts found)
+        :Display time conflict errors;
+        :Suggest resolution options;
+        :Return to time selection;
+      endif
+      
+    else (Faculty unavailable)
+      :Display faculty conflict;
+      :Show faculty current schedule;
+      :Suggest alternative faculty;
+      :Return to faculty selection;
+    endif
+    
+  else (Room unavailable)
+    :Display room conflict;
+    :Show room current usage;
+    :Suggest alternative rooms;
+    :Return to room selection;
+  endif
+  
+else (Validation failed)
+  :Display validation errors;
+  
+  note left
+    Common validation errors:
+    - Missing required fields
+    - Invalid time formats
+    - Overlapping periods
+    - Exceeding faculty workload
+    - Room capacity issues
+  end note
+  
+  :Return to data entry;
+endif
+
+if (Create another schedule?) then (Yes)
+  :Return to schedule creation;
+else (No)
+  :Generate final schedule report;
+  :Export schedule data;
+  
+  if (Print schedules?) then (Yes)
+    :Generate printable formats;
+    :Create faculty schedules;
+    :Create student timetables;
+    :Create room schedules;
+  endif
+  
+  :Return to schedule management;
+endif
+
+stop
+
+@enduml

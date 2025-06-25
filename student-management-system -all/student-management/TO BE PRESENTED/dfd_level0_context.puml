@@ -1,0 +1,66 @@
+@startuml
+!theme plain
+title Student Management System - Level 0 DFD (Context Diagram)
+
+' Define external entities
+actor "Students" as student
+actor "Faculty" as faculty  
+actor "Administrator" as admin
+
+' Define the main system process
+circle "Student\nManagement\nSystem" as system
+
+' Data flows from Students
+student --> system : "Login Credentials\nProfile Updates\nDiscussion Posts"
+system --> student : "Grades & Reports\nSchedules\nMaterials\nNotifications"
+
+' Data flows from Faculty
+faculty --> system : "Login Credentials\nGrade Data\nAttendance Records\nStudy Materials"
+system --> faculty : "Student Information\nGrade Reports\nSchedules\nSystem Notifications"
+
+' Data flows from Administrator
+admin --> system : "Login Credentials\nUser Management Data\nSystem Configuration\nSchedule Data"
+system --> admin : "System Reports\nUser Statistics\nBackup Status\nSystem Logs"
+
+' Additional data flows
+student --> system : "Material Download Requests"
+faculty --> system : "Bulk Grade Uploads"
+admin --> system : "Department Management"
+
+' Notes for clarity
+note top of student
+  External Entity: Students
+  - Access grades and schedules
+  - Participate in discussions
+  - Download study materials
+  - View attendance records
+end note
+
+note top of faculty
+  External Entity: Faculty
+  - Manage student grades
+  - Upload study materials
+  - Mark attendance
+  - Generate reports
+end note
+
+note top of admin
+  External Entity: Administrator
+  - Manage users and departments
+  - Configure system settings
+  - Generate system reports
+  - Manage schedules
+end note
+
+note bottom of system
+  Main System Process
+  Handles all core functionalities:
+  - Authentication & Authorization
+  - Grade Management
+  - Schedule Management
+  - Discussion Forums
+  - File Management
+  - Report Generation
+end note
+
+@enduml

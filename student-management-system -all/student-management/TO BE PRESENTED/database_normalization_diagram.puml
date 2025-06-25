@@ -1,0 +1,183 @@
+@startuml
+!theme plain
+title Student Management System - Database Normalization Structure
+
+package "Core User Entities" {
+  class "STUDENTS" as students {
+    + id : INT (PK)
+    + student_id : VARCHAR(20) (UK)
+    + full_name : VARCHAR(100)
+    + email : VARCHAR(100) (UK)
+    + password : VARCHAR(255)
+    + roll_number : VARCHAR(20) (UK)
+    + department : VARCHAR(100)
+    + year : INT
+    + semester : VARCHAR(10)
+    + created_at : TIMESTAMP
+  }
+  
+  class "FACULTY" as faculty {
+    + id : INT (PK)
+    + faculty_id : VARCHAR(20) (UK)
+    + full_name : VARCHAR(100)
+    + email : VARCHAR(100) (UK)
+    + password : VARCHAR(255)
+    + department : VARCHAR(100)
+    + position : VARCHAR(100)
+    + created_at : TIMESTAMP
+  }
+  
+  class "ADMIN" as admin {
+    + id : INT (PK)
+    + username : VARCHAR(50) (UK)
+    + full_name : VARCHAR(100)
+    + email : VARCHAR(100) (UK)
+    + password : VARCHAR(255)
+    + role : VARCHAR(50)
+    + created_at : TIMESTAMP
+  }
+}
+
+package "Academic Structure" {
+  class "DEPARTMENTS" as departments {
+    + id : INT (PK)
+    + dept_name : VARCHAR(100) (UK)
+    + dept_code : VARCHAR(10) (UK)
+    + hod_id : INT (FK)
+    + created_at : TIMESTAMP
+  }
+  
+  class "SUBJECTS" as subjects {
+    + id : INT (PK)
+    + subject_code : VARCHAR(20) (UK)
+    + subject_name : VARCHAR(100)
+    + department : VARCHAR(100)
+    + credits : INT
+    + subject_type : ENUM
+    + faculty_id : INT (FK)
+    + created_at : TIMESTAMP
+  }
+  
+  class "PERIODS" as periods {
+    + id : INT (PK)
+    + period_number : INT
+    + start_time : TIME
+    + end_time : TIME
+    + period_type : ENUM
+    + created_at : TIMESTAMP
+  }
+}
+
+package "Academic Records" {
+  class "SUBJECT_GRADES" as grades {
+    + id : INT (PK)
+    + student_id : INT (FK)
+    + subject_id : INT (FK)
+    + assessment_type : VARCHAR(100)
+    + marks_obtained : DECIMAL(5,2)
+    + max_marks : DECIMAL(5,2)
+    + grade_letter : VARCHAR(2)
+    + graded_by : INT (FK)
+    + graded_date : TIMESTAMP
+  }
+  
+  class "STUDENT_SUBJECT_ENROLLMENT" as enrollment {
+    + id : INT (PK)
+    + student_id : INT (FK)
+    + subject_id : INT (FK)
+    + enrollment_date : TIMESTAMP
+    + status : ENUM
+    + created_at : TIMESTAMP
+  }
+  
+  class "SCHEDULES" as schedules {
+    + id : INT (PK)
+    + subject_id : INT (FK)
+    + faculty_id : INT (FK)
+    + period_id : INT (FK)
+    + day_of_week : ENUM
+    + room_number : VARCHAR(20)
+    + section : VARCHAR(20)
+    + created_at : TIMESTAMP
+  }
+}
+
+package "Communication & Content" {
+  class "FORUM_TOPICS" as topics {
+    + id : INT (PK)
+    + subject_id : INT (FK)
+    + title : VARCHAR(255)
+    + content : TEXT
+    + created_by_id : INT
+    + created_by_type : ENUM
+    + created_at : TIMESTAMP
+  }
+  
+  class "FORUM_REPLIES" as replies {
+    + id : INT (PK)
+    + topic_id : INT (FK)
+    + parent_reply_id : INT (FK)
+    + content : TEXT
+    + created_by_id : INT
+    + created_by_type : ENUM
+    + created_at : TIMESTAMP
+  }
+  
+  class "FILES" as files {
+    + id : INT (PK)
+    + subject_id : INT (FK)
+    + title : VARCHAR(255)
+    + file_path : VARCHAR(500)
+    + uploaded_by : INT
+    + uploaded_by_type : ENUM
+    + uploaded_at : TIMESTAMP
+  }
+}
+
+' Relationships between packages
+departments ||--o{ students : "contains"
+departments ||--o{ faculty : "employs"
+departments ||--o{ subjects : "offers"
+faculty ||--o{ departments : "heads"
+
+faculty ||--o{ subjects : "teaches"
+subjects ||--o{ enrollment : "enrolls"
+students ||--o{ enrollment : "enrolled in"
+
+students ||--o{ grades : "receives"
+subjects ||--o{ grades : "graded for"
+faculty ||--o{ grades : "assigns"
+
+subjects ||--o{ schedules : "scheduled"
+faculty ||--o{ schedules : "assigned"
+periods ||--o{ schedules : "time slot"
+
+subjects ||--o{ topics : "discussions"
+topics ||--o{ replies : "responses"
+replies ||--o{ replies : "nested"
+
+subjects ||--o{ files : "materials"
+
+' Normalization notes
+note top of departments
+  **1NF, 2NF, 3NF Compliant**
+  - Atomic values only
+  - No partial dependencies
+  - No transitive dependencies
+end note
+
+note bottom of enrollment
+  **Junction Table**
+  Resolves Many-to-Many
+  relationship between
+  Students and Subjects
+end note
+
+note right of grades
+  **Audit Trail**
+  Maintains complete
+  grading history with
+  timestamps and authors
+end note
+
+@enduml

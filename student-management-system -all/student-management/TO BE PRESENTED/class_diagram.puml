@@ -1,0 +1,196 @@
+@startuml
+!theme plain
+title Student Management System - Class Diagram
+
+' Abstract User class
+abstract class User {
+    - id: int
+    - username: string
+    - email: string
+    - password: string
+    - full_name: string
+    - created_at: datetime
+    + login(): boolean
+    + logout(): void
+    + changePassword(): boolean
+    + updateProfile(): boolean
+    + validateCredentials(): boolean
+}
+
+' Student class
+class Student {
+    - student_id: string
+    - roll_number: string
+    - department: string
+    - year: int
+    - semester: string
+    - father_name: string
+    - dob: date
+    - blood_group: string
+    - phone_number: string
+    - address: string
+    + viewGrades(): Grade[]
+    + viewSchedule(): Schedule[]
+    + accessMaterials(): File[]
+    + participateInDiscussion(): void
+    + viewAttendance(): Attendance[]
+}
+
+' Faculty class
+class Faculty {
+    - faculty_id: string
+    - department: string
+    - position: string
+    - phone: string
+    + manageStudents(): void
+    + assignGrades(): void
+    + markAttendance(): void
+    + uploadMaterials(): void
+    + generateReports(): Report[]
+    + manageSubjects(): void
+}
+
+' Administrator class
+class Administrator {
+    - admin_id: string
+    - privileges: string[]
+    + manageUsers(): void
+    + manageDepartments(): void
+    + manageSubjects(): void
+    + systemConfiguration(): void
+    + generateSystemReports(): Report[]
+    + backupManagement(): void
+}
+
+' Subject class
+class Subject {
+    - id: int
+    - subject_code: string
+    - subject_name: string
+    - abbreviation: string
+    - department: string
+    - credits: int
+    - subject_type: string
+    - faculty_id: int
+    + getEnrolledStudents(): Student[]
+    + getSchedules(): Schedule[]
+    + getMaterials(): File[]
+}
+
+' Grade class
+class Grade {
+    - id: int
+    - student_id: int
+    - subject_id: int
+    - assessment_type: string
+    - marks_obtained: decimal
+    - max_marks: decimal
+    - grade_letter: string
+    - grade_points: decimal
+    - comments: string
+    - graded_date: datetime
+    + calculatePercentage(): decimal
+    + calculateGPA(): decimal
+    + generateGradeReport(): Report
+}
+
+' Schedule class
+class Schedule {
+    - id: int
+    - section: string
+    - room_number: string
+    - day_of_week: string
+    - period_id: int
+    - subject_id: int
+    - faculty_id: int
+    - is_lab: boolean
+    - lab_group: string
+    + checkConflicts(): boolean
+    + getTimeSlot(): string
+}
+
+' Discussion class
+class Discussion {
+    - id: int
+    - subject_id: int
+    - title: string
+    - content: string
+    - created_by_id: int
+    - created_by_type: string
+    - created_at: datetime
+    - is_pinned: boolean
+    - views: int
+    + addReply(): void
+    + deletePost(): void
+    + pinPost(): void
+}
+
+' File class
+class File {
+    - id: int
+    - title: string
+    - file_name: string
+    - file_path: string
+    - file_type: string
+    - file_size: int
+    - uploaded_by: int
+    - subject_id: int
+    - visibility: string
+    + download(): void
+    + checkPermissions(): boolean
+}
+
+' Department class
+class Department {
+    - id: int
+    - dept_name: string
+    - dept_code: string
+    - hod_id: int
+    + getStudents(): Student[]
+    + getFaculty(): Faculty[]
+    + getSubjects(): Subject[]
+}
+
+' Attendance class
+class Attendance {
+    - id: int
+    - student_id: int
+    - subject_id: int
+    - date: date
+    - status: string
+    - remarks: string
+    - marked_by: int
+    + calculateAttendancePercentage(): decimal
+}
+
+' Report class
+class Report {
+    - id: int
+    - report_type: string
+    - generated_by: int
+    - generated_at: datetime
+    - data: string
+    + exportToPDF(): void
+    + exportToExcel(): void
+}
+
+' Relationships
+User <|-- Student
+User <|-- Faculty
+User <|-- Administrator
+
+Student ||--o{ Grade : "has"
+Subject ||--o{ Grade : "contains"
+Faculty ||--o{ Subject : "teaches"
+Subject ||--o{ Schedule : "scheduled in"
+Faculty ||--o{ Schedule : "assigned to"
+Student }o--o{ Subject : "enrolled in"
+Subject ||--o{ Discussion : "contains"
+Subject ||--o{ File : "has materials"
+Department ||--o{ Student : "contains"
+Department ||--o{ Faculty : "contains"
+Department ||--o{ Subject : "offers"
+Student ||--o{ Attendance : "has"
+Subject ||--o{ Attendance : "tracks"
+
+@enduml
